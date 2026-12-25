@@ -18,6 +18,13 @@ jobs:
       - name: Search, arithmetic, bad input and the marks
         run: node test.mjs
 
+  figures:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Every figure in the write-up, recomputed from the data in this repository
+        run: python3 -I checks/reproduce.py
+
   published-page:
     runs-on: ubuntu-latest
     steps:
@@ -29,5 +36,6 @@ jobs:
           test "$code" = 200
           grep -q 'id="board"' page.html
           grep -q 'Print A3' page.html
+          grep -q 'id="share"' page.html
           curl -sS -o products.js "${url}products.js"
           grep -q '8902579000370' products.js

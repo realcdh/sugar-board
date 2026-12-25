@@ -80,6 +80,46 @@ check(17, () => {
   assert.deepEqual([p[2], p[3], p[4], p[5]], ["Parle Agro", 15.6, 150, "ml"]);
   assert.equal(C.grams(p[3], 200).toFixed(1), "31.2");
 });
+// a board travels in a link and comes back the same, so a reviewer opens a finished board in one click
+check(18, () => {
+  const board = { school: "Govt HS", better: "Water", rows: [
+    { name: "Coca-Cola", sugar: 10.6, amount: 250, unit: "ml", milk: 0, checked: true },
+    { name: "Hide & Seek <img>", sugar: 31.7, amount: 60, unit: "g", milk: 1, checked: "photo" },
+  ] };
+  const link = C.boardLink(board);
+  assert.match(link, /^#b=[A-Za-z0-9_-]+$/);
+  assert.deepEqual(C.boardFromLink(link), board);
+  assert.deepEqual(C.boardFromLink(link.slice(1)), board);
+  assert(link.length < 300);
+});
+// a link that lost or gained a character is refused: no half-read board is ever drawn
+check(19, () => {
+  const link = C.boardLink({ school: "", better: "", rows: [{ name: "x", sugar: 5, amount: 50, unit: "g", milk: 0, checked: false }] });
+  for (const bad of ["", "#", "#b=", "#b=zzzz", "#b=" + Buffer.from('[2,"","",[]]').toString("base64url"), "#b=" + Buffer.from('{"rows":[]}').toString("base64url")])
+    assert.equal(C.boardFromLink(bad), null, bad);
+  for (let i = 3; i < link.length; i++) {                      // one changed letter never slips a board through
+    const bad = link.slice(0, i) + (link[i] === "A" ? "B" : "A") + link.slice(i + 1);
+    const got = C.boardFromLink(bad);
+    assert(got === null || JSON.stringify(got) !== JSON.stringify(C.boardFromLink(link)), bad);
+  }
+  const rows = n => Array.from({ length: n }, () => ["x", 5, 50, "g", 0, 0]);
+  const made = r => "#b=" + Buffer.from(JSON.stringify([1, "", "", r])).toString("base64url");
+  assert(C.boardFromLink(made(rows(10))));
+  for (const r of [rows(0), rows(11), [["x", 101, 50, "g", 0, 0]], [["x", 5, 0, "g", 0, 0]], [["x", "5", 50, "g", 0, 0]], [["x", 5, 50, "kg", 0, 0]], [["x", 5, 50, "g", 2, 0]], [["x", 5, 50, "g", 0, 3]], [["x", 5, 50, "g", 0]]])
+    assert.equal(C.boardFromLink(made(r)), null, JSON.stringify(r));
+});
+// the board has one scale: rows and the daily-limit lines are placed by axisX alone (the hand-drawn sheet used two)
+check(20, () => {
+  assert(!/X1 - X0|\* g \/ end/.test(read("app.js")), "app.js must not do its own mapping");
+  assert.match(read("app.js"), /const x = g => axisX\(g, end\)/);
+  for (const end of [36, 40, 108]) {
+    const unit = C.axisX(4, end) - C.BOARD.x0;
+    assert.equal(C.axisX(0, end), C.BOARD.x0);
+    assert.equal(C.axisX(end, end), C.BOARD.x1);
+    for (const g of [1, 17, 21, 26, 30, 35.9]) assert(Math.abs(C.axisX(g, end) - (C.BOARD.x0 + unit * g / 4)) < 1e-9, `${g} of ${end}`);
+  }
+});
+
 // pack sizes read in the browser code agree with the ones build_data.py wrote
 assert.deepEqual([C.packSize("250 ml"), C.packSize("4 x 25 g"), C.packSize("1kg"), C.packSize("")], [[250, "ml"], [100, "g"], [1000, "g"], [null, null]]);
 assert.equal(C.axisEnd(29), 36);

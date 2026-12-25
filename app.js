@@ -23,6 +23,10 @@ try {
 } catch { /* unreadable: start with the examples */ }
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch { /* storage off: the board still works */ } };
 
+// a board that arrived in a link wins over the stored one, so a reviewer opens a finished board
+const shared = boardFromLink(location.hash);
+if (shared) { state = { ...shared, example: false }; save(); }
+
 function el(tag, text, attrs = {}) {
   const e = document.createElement(tag);
   e.textContent = text;
@@ -166,8 +170,8 @@ function render() {
   board.replaceChildren();
   const rows = [...state.rows].sort((a, b) => grams(b.sugar, b.amount) - grams(a.sugar, a.amount));
   const end = axisEnd(Math.max(0, ...rows.map(r => grams(r.sugar, r.amount))));
-  const X0 = 500, X1 = 1290, TOP = 232, BOTTOM = 832;
-  const x = g => X0 + (X1 - X0) * g / end;
+  const X0 = BOARD.x0, X1 = BOARD.x1, TOP = 232, BOTTOM = 832;
+  const x = g => axisX(g, end);
   const unitW = x(SPOON) - X0;
   const rowH = Math.min(84, (BOTTOM - TOP) / Math.max(rows.length, 1));
 
@@ -263,4 +267,14 @@ for (const f of ["school", "better"]) {
 }
 $("own").addEventListener("click", () => { state.rows = []; state.example = false; save(); render(); $("q").focus(); });
 $("print").addEventListener("click", () => window.print());
+$("share").addEventListener("click", async () => {
+  const url = location.origin + location.pathname + boardLink(state);
+  history.replaceState(null, "", url);
+  $("link").hidden = $("l-link").hidden = false;
+  $("link").value = url;
+  $("link").select();
+  try { await navigator.clipboard.writeText(url); $("share").textContent = "Link copied"; }
+  catch { $("share").textContent = "Copy the link above"; }   // clipboard refused: the box still holds it
+});
+$("fromlink").hidden = !shared;
 render();

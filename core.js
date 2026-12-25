@@ -117,4 +117,48 @@ const legend = rows => MARKS.filter(m => !rows.length || rows.some(r => markOf(r
 
 const axisEnd = biggest => Math.ceil(Math.max(36, biggest) / SPOON) * SPOON;
 
-if (typeof module !== "undefined") module.exports = { words, tier, search, grams, spoons, perPackMixup, fromApi, packSize, toNum, problems, addRow, axisEnd, markOf, legend, MILK };
+// The board has one scale. Every spoon row and every daily-limit line is placed by axisX alone,
+// so a row can never disagree with the line beside it: the one error a hand-drawn sheet makes.
+const BOARD = { x0: 500, x1: 1290 };
+const axisX = (g, end) => BOARD.x0 + (BOARD.x1 - BOARD.x0) * g / end;
+
+// A whole board inside a link: #b=<base64url JSON>. Anything that does not read back is refused.
+const b64 = {
+  enc: t => (typeof Buffer !== "undefined" ? Buffer.from(t, "utf8").toString("base64")
+    : btoa(String.fromCharCode(...new TextEncoder().encode(t)))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""),
+  dec: t => {
+    const s = t.replace(/-/g, "+").replace(/_/g, "/");
+    return typeof Buffer !== "undefined" ? Buffer.from(s, "base64").toString("utf8")
+      : new TextDecoder().decode(Uint8Array.from(atob(s), c => c.charCodeAt(0)));
+  },
+};
+const CHECKS = [false, true, "photo"];
+
+function boardLink(state) {
+  const rows = state.rows.map(r => [String(r.name), Number(r.sugar), Number(r.amount), r.unit === "g" ? "g" : "ml",
+    r.milk ? 1 : 0, Math.max(0, CHECKS.indexOf(r.checked))]);
+  return "#b=" + b64.enc(JSON.stringify([1, String(state.school || ""), String(state.better || ""), rows]));
+}
+
+// the link text -> {rows, school, better}, or null when a character of it was lost or changed
+function boardFromLink(hash) {
+  const m = /^#?b=([A-Za-z0-9_-]+)$/.exec(String(hash || ""));
+  if (!m) return null;
+  try {
+    const [v, school, better, rows] = JSON.parse(b64.dec(m[1]));
+    if (v !== 1 || typeof school !== "string" || typeof better !== "string") return null;
+    if (!Array.isArray(rows) || !rows.length || rows.length > MAX_ROWS) return null;
+    return {
+      school, better, rows: rows.map(r => {
+        if (!Array.isArray(r) || r.length !== 6) throw 0;
+        const [name, sugar, amount, unit, milk, c] = r;
+        if (typeof name !== "string" || !Number.isFinite(sugar) || !Number.isFinite(amount)) throw 0;
+        if (Object.keys(problems(name, sugar, amount)).length) throw 0;
+        if (!["g", "ml"].includes(unit) || ![0, 1].includes(milk) || ![0, 1, 2].includes(c)) throw 0;
+        return { name, sugar, amount, unit, milk, checked: CHECKS[c] };
+      }),
+    };
+  } catch { return null; }
+}
+
+if (typeof module !== "undefined") module.exports = { words, tier, search, grams, spoons, perPackMixup, fromApi, packSize, toNum, problems, addRow, axisEnd, axisX, BOARD, markOf, legend, boardLink, boardFromLink, MILK };

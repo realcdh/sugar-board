@@ -24,6 +24,7 @@
   .help { margin: 4px 0; font-size: .9rem; color: #333; }
   .row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; align-items: end; }
   #amount { max-width: 160px; }
+  #link { max-width: 640px; }
   #board { display: block; width: 100%; height: auto; border: 1px solid #999; margin-top: 12px; }
   #rows li { display: flex; gap: 8px; justify-content: space-between; align-items: center; max-width: 640px; margin-bottom: 4px; }
   [hidden] { display: none !important; }
@@ -85,7 +86,10 @@
     <input id="better" maxlength="90" autocomplete="off">
     <svg id="board" viewBox="0 0 1587 1123" role="img" xmlns="http://www.w3.org/2000/svg"></svg>
     <ul id="rows"></ul>
-    <div class="row"><button type="button" id="print">Print A3</button></div>
+    <div class="row"><button type="button" id="print">Print A3</button><button type="button" id="share">Copy a link to this board</button></div>
+    <label for="link" id="l-link" class="help" hidden>Link to this board</label>
+    <input id="link" readonly hidden>
+    <p id="fromlink" class="note" hidden>This board came from a link. Change it, print it, or send the link on.</p>
   </section>
 </main>
 <script src="products.js"></script>

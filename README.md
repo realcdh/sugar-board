@@ -14,6 +14,12 @@ https://realcdh.github.io/sugar-board/
 
 You can also double-click `index.html`, or serve the folder from any static host.
 
+### A finished board in one click
+
+[The three-drink board from the Gurgaon report](https://realcdh.github.io/sugar-board/#b=WzEsIkRlbGhpIFB1YmxpYyBTY2hvb2wgR3VyZ2FvbiIsIldhdGVyLCBwbGFpbiBtaWxrLCBmcmVzaCBmcnVpdCIsW1siRnJvb3RpIiwxNS42LDIwMCwibWwiLDAsMl0sWyJQZXBzaSIsMTAuOSwyMDAsIm1sIiwwLDJdLFsiU3ByaXRlIiw5LjgsMjAwLCJtbCIsMCwyXV1d) — nothing to type, press "Print A3". The whole board rides in the link, so any board you make can be sent to a colleague the same way with "Copy a link to this board".
+
+`checks/walkthrough.py` opens that link on the published page in a cold browser at 360, 768 and 1440 px wide; `checks/walkthrough.json` holds what it measured each time: the load, the drawn board, the one A3 page at 420 x 297 mm, three products found and added with the network switched off, and the link the page hands out opening the same board again.
+
 ## Try it in one minute
 
 1. The board at the bottom already shows six example products.
@@ -21,7 +27,7 @@ You can also double-click `index.html`, or serve the folder from any static host
 3. Type `Coca-Cola`, pick the first record, compare the two numbers with a bottle, press "Matches my pack". No bottle at hand? Compare with a photo of the pack and press "Matches a photo of the pack", or press "Add without checking".
 4. Type `Limca`. The record is a 1000 ml sharing pack, so the tool asks how much one student has.
 5. Type something that is not there, such as `zzzz`. Copy the two numbers from the pack by hand.
-6. Press "Print A3".
+6. Press "Print A3", or "Copy a link to this board" to send it on.
 
 A barcode (8 to 14 digits) that is not in the bundled list is looked up on Open Food Facts when you press Enter. That is the only request the page ever sends.
 
@@ -62,7 +68,7 @@ The gap still matters at the edge. Counting total sugars, 146 of the 218 drinks 
 
 ## What the page takes over
 
-On 25 December 2026 I made the same three-drink board by hand to see what is left to the tool. Reading the three pack labels and working out 200 ml of each took a couple of minutes. Drawing was where it went wrong: I set the spoon rows and the limit lines on two different scales, so the finished sheet put Frooti's 31.2 g at about 25 g, 1.4 spoons short and on the wrong side of the 30 g line. Pepsi and Sprite happened to land right. The page draws the rows and the lines off one scale, so that mistake cannot happen, and it marks how each value was checked. Both sheets are in `checks/`: `board_by_hand.svg` with its rendering, and `board_from_the_page.png`.
+On 25 December 2026 I made the same three-drink board by hand to see what is left to the tool. Reading the three pack labels and working out 200 ml of each took a couple of minutes. Drawing was where it went wrong: I set the spoon rows and the limit lines on two different scales, so the finished sheet put Frooti's 31.2 g at about 25 g, 1.4 spoons short and on the wrong side of the 30 g line. Pepsi and Sprite happened to land right. The page draws the rows and the lines off one scale, `axisX` in `core.js`, which check 20 in `test.mjs` holds to it, so that mistake cannot happen, and it marks how each value was checked. Both sheets are in `checks/`: `board_by_hand.svg` with its rendering, and `board_from_the_page.png`.
 
 ## Limits
 
@@ -75,9 +81,26 @@ On 25 December 2026 I made the same three-drink board by hand to see what is lef
 ## Rebuild the data and run the tests
 
     python3 build_data.py
-    node test.mjs        # 19 checks
+    node test.mjs                    # 22 checks
+    python3 -I checks/reproduce.py   # every figure in the write-up, recomputed from data/
+    python3 -I checks/walkthrough.py  # the published page, measured (needs playwright)
 
 The extract in `data/off_india_20261223.csv.gz` has, among others, these Open Food Facts columns for products sold in India: code, product_name, quantity, product_quantity, brands, categories_en, energy-kcal_100g, carbohydrates_100g, sugars_100g, added-sugars_100g.
+
+## Every figure, recomputed from this repository
+
+`python3 -I checks/reproduce.py` reads the data in `data/` and recomputes all 16 figures quoted in the write-up, printing claim, quoted value and computed value side by side. It exits non-zero if one of them disagrees, and the `figures` job in `.github/workflows/check.yml` runs it on every push and once a day.
+
+| Claim | Where it comes from |
+|---|---|
+| 5,625 products, 1,270 single-serve, 325 drinks, 219 over the 17 g line | `checks/reproduce.py` from `data/off_india_20261223.csv.gz` |
+| 146 of 218 no-milk drinks over it, 29 over the WHO 10% line of 34 g | the same script, same data |
+| added sugar 90.5% of total at the median, 116 to 85 over the line | the same script, same data |
+| 40 of 43 total-sugar values and 26 of 33 added-sugar values matched the pack photo | the same script from `data/label_check.csv` |
+| 17, 21, 26, 30 g daily lines | the same script, from the ICMR-NIN energy figures named above |
+| the search finds the right record for all 73 checked names | `node test.mjs`, check 8, from `data/search_expected.csv` |
+| rows and limit lines share one scale | `node test.mjs`, check 20, which also refuses any `app.js` that maps the axis itself |
+| a board survives the trip through a link, and a changed link is refused | `node test.mjs`, checks 18 and 19 |
 
 ## Not affiliated
 
