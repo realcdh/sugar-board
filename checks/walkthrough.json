@@ -1,0 +1,44 @@
+{
+ "url": "https://realcdh.github.io/sugar-board/",
+ "link_characters": 245,
+ "typed_characters": 0,
+ "presses_to_the_board": 0,
+ "widths": {
+  "360": {
+   "load_seconds": 2.1,
+   "board_seconds": 2.1,
+   "rows": 3,
+   "a3_pages": 1,
+   "a3_mm": [
+    420,
+    297
+   ],
+   "offline_rows": 4,
+   "shared_link_same_board": true
+  },
+  "768": {
+   "load_seconds": 2.3,
+   "board_seconds": 2.3,
+   "rows": 3,
+   "a3_pages": 1,
+   "a3_mm": [
+    420,
+    297
+   ],
+   "offline_rows": 4,
+   "shared_link_same_board": true
+  },
+  "1440": {
+   "load_seconds": 0.7,
+   "board_seconds": 0.7,
+   "rows": 3,
+   "a3_pages": 1,
+   "a3_mm": [
+    420,
+    297
+   ],
+   "offline_rows": 4,
+   "shared_link_same_board": true
+  }
+ }
+}
