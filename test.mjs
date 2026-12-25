@@ -73,6 +73,13 @@ check(16, () => {
   assert.equal(C.legend([{ checked: false }, { checked: true }]), "✓ checked on the pack   ○ open data, not checked");
   assert.match(read("app.js"), /const example = .*checked: "photo"/);
 });
+// the Frooti record used in the demo board is the one whose label photo was read on 2026-12-25
+check(17, () => {
+  const h = C.search("Frooti", P).hits;
+  const p = h.find(x => x[0] === "8902579000370");
+  assert.deepEqual([p[2], p[3], p[4], p[5]], ["Parle Agro", 15.6, 150, "ml"]);
+  assert.equal(C.grams(p[3], 200).toFixed(1), "31.2");
+});
 // pack sizes read in the browser code agree with the ones build_data.py wrote
 assert.deepEqual([C.packSize("250 ml"), C.packSize("4 x 25 g"), C.packSize("1kg"), C.packSize("")], [[250, "ml"], [100, "g"], [1000, "g"], [null, null]]);
 assert.equal(C.axisEnd(29), 36);

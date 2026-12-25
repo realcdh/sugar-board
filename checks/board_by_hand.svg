@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="420mm" height="297mm" viewBox="0 0 1190 842" font-family="Helvetica">
+<rect width="1190" height="842" fill="#fff"/>
+<text x="60" y="80" font-size="46" font-weight="bold">Sugar in what we buy</text>
+<text x="60" y="120" font-size="22">One serving of 200 ml. One spoon = 4 g of sugar.</text>
+
+<!-- daily limit lines: 17, 21, 26, 30 g -->
+<line x1="400" y1="160" x2="400" y2="640" stroke="#444" stroke-dasharray="6 5"/>
+<text x="400" y="150" font-size="18" text-anchor="middle">17 g</text>
+<text x="400" y="668" font-size="15" text-anchor="middle">ages 4-6</text>
+<line x1="474" y1="160" x2="474" y2="640" stroke="#444" stroke-dasharray="6 5"/>
+<text x="474" y="150" font-size="18" text-anchor="middle">21 g</text>
+<text x="474" y="690" font-size="15" text-anchor="middle">7-9</text>
+<line x1="563" y1="160" x2="563" y2="640" stroke="#444" stroke-dasharray="6 5"/>
+<text x="563" y="150" font-size="18" text-anchor="middle">26 g</text>
+<text x="563" y="668" font-size="15" text-anchor="middle">10-12</text>
+<line x1="632" y1="160" x2="632" y2="640" stroke="#444" stroke-dasharray="6 5"/>
+<text x="632" y="150" font-size="18" text-anchor="middle">30 g</text>
+<text x="632" y="690" font-size="15" text-anchor="middle">13-18</text>
+
+<!-- Frooti 31.2 g = 7.8 spoons -->
+<text x="60" y="230" font-size="26">Frooti 200 ml</text>
+<text x="60" y="262" font-size="20">31.2 g</text>
+<g fill="#000">
+<circle cx="300" cy="228" r="13"/><circle cx="334" cy="228" r="13"/><circle cx="368" cy="228" r="13"/>
+<circle cx="402" cy="228" r="13"/><circle cx="436" cy="228" r="13"/><circle cx="470" cy="228" r="13"/>
+<circle cx="504" cy="228" r="13"/><path d="M538 215 a13 13 0 0 1 0 26 z"/>
+</g>
+<text x="580" y="236" font-size="18">7.8 spoons</text>
+
+<!-- Pepsi 21.8 g = 5.45 spoons -->
+<text x="60" y="370" font-size="26">Pepsi 200 ml</text>
+<text x="60" y="402" font-size="20">21.8 g</text>
+<g fill="#000">
+<circle cx="300" cy="368" r="13"/><circle cx="334" cy="368" r="13"/><circle cx="368" cy="368" r="13"/>
+<circle cx="402" cy="368" r="13"/><circle cx="436" cy="368" r="13"/><path d="M470 355 a13 13 0 0 1 0 13 z"/>
+</g>
+<text x="580" y="376" font-size="18">5.5 spoons</text>
+
+<!-- Sprite 19.6 g = 4.9 spoons -->
+<text x="60" y="510" font-size="26">Sprite 200 ml</text>
+<text x="60" y="542" font-size="20">19.6 g</text>
+<g fill="#000">
+<circle cx="300" cy="508" r="13"/><circle cx="334" cy="508" r="13"/><circle cx="368" cy="508" r="13"/>
+<circle cx="402" cy="508" r="13"/><path d="M436 495 a13 13 0 0 1 0 25 z"/>
+</g>
+<text x="580" y="516" font-size="18">4.9 spoons</text>
+
+<text x="60" y="740" font-size="17">Values read from the pack labels. Lines: 5% of the daily energy for each age, divided by 4 kcal per gram.</text>
+</svg>

@@ -1,5 +1,7 @@
 # Sugar Board
 
+[![checks](https://github.com/realcdh/sugar-board/actions/workflows/check.yml/badge.svg)](https://github.com/realcdh/sugar-board/actions/workflows/check.yml)
+
 A web page that makes the sugar board CBSE asked its schools to put up, using the snacks and drinks their own students buy.
 
 CBSE circular Acad-26/2025 asks all CBSE schools to put up a board showing the recommended daily sugar intake, the sugar in common foods, the health risks and better alternatives. Sugar Board turns the names of those products into one A3 sheet with all four, drawn in teaspoons against daily limit lines by age.
@@ -52,6 +54,16 @@ The two misses were faults of the search, so 50 of 50 is a repair and not a seco
 
 Because added sugar was less reliable, the board uses total sugars. Because 3 of 43 total-sugar values were wrong, the tool has a "check the pack" step.
 
+### The board draws total sugars, the limit is about added sugar
+
+The daily lines come from a recommendation about added sugar, so the two have to be close for the board to mean anything. On the 218 single-serve drinks counted here (no milk, no chocolate), 170 records also give an added-sugar value. On those, added sugar is 90.5% of total sugar at the median, and on 67 of them the two are the same number. The three drinks on the example board say so on their own labels: Pepsi 10.9 g and Sprite 9.8 g per 100 ml are all added sugar, and Frooti's label splits 15.6 g into 14.2 g added and 1.4 g fruit sugar.
+
+The gap still matters at the edge. Counting total sugars, 146 of the 218 drinks go over the 17 g line for ages 4 to 6; counting added sugar on the 170 records that carry it, 85 of them do, against 116 of the same 170 on total sugars. The board shows total sugars because added sugar matched the pack photo in only 26 of 33 records, and the sheet says which number it is drawing. Run `python3 -I checks/added_vs_total.py data/off_india_20261223.csv.gz .` to repeat the count.
+
+## What the page takes over
+
+On 25 December 2026 I made the same three-drink board by hand to see what is left to the tool. Reading the three pack labels and working out 200 ml of each took a couple of minutes. Drawing was where it went wrong: I set the spoon rows and the limit lines on two different scales, so the finished sheet put Frooti's 31.2 g at about 25 g, 1.4 spoons short and on the wrong side of the 30 g line. Pepsi and Sprite happened to land right. The page draws the rows and the lines off one scale, so that mistake cannot happen, and it marks how each value was checked. Both sheets are in `checks/`: `board_by_hand.svg` with its rendering, and `board_from_the_page.png`.
+
 ## Limits
 
 - The bundled list covers packaged foods and drinks sold in India that have a sugar value. Staples such as bread and spice mixes are in it too. It can include discontinued products.
@@ -63,7 +75,7 @@ Because added sugar was less reliable, the board uses total sugars. Because 3 of
 ## Rebuild the data and run the tests
 
     python3 build_data.py
-    node test.mjs
+    node test.mjs        # 19 checks
 
 The extract in `data/off_india_20261223.csv.gz` has, among others, these Open Food Facts columns for products sold in India: code, product_name, quantity, product_quantity, brands, categories_en, energy-kcal_100g, carbohydrates_100g, sugars_100g, added-sugars_100g.
 

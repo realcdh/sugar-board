@@ -1,0 +1,33 @@
+name: checks
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 6 * * *"
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Search, arithmetic, bad input and the marks
+        run: node test.mjs
+
+  published-page:
+    runs-on: ubuntu-latest
+    steps:
+      - name: The published page answers and carries the board
+        run: |
+          set -eu
+          url=https://realcdh.github.io/sugar-board/
+          code=$(curl -sS -o page.html -w '%{http_code}' "$url")
+          test "$code" = 200
+          grep -q 'id="board"' page.html
+          grep -q 'Print A3' page.html
+          curl -sS -o products.js "${url}products.js"
+          grep -q '8902579000370' products.js
